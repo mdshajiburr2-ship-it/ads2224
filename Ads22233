@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Watch Ads Earn Money</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="header">Watch Ads Earn Money</div>
+
+<div class="container">
+
+    <div id="homeScreen">
+        <h2>Welcome User</h2>
+        <p>You will earn <b>0.00001 TON</b> per ad.</p>
+        <p>Daily Limit: <b>20 Ads</b></p>
+        <button onclick="startAd()">▶ Watch Ad</button>
+
+        <div class="stats">
+            <p>Total Earned: <span id="earned">0</span> TON</p>
+            <p>Ads Watched Today: <span id="adsToday">0</span>/20</p>
+        </div>
+
+        <button onclick="goDashboard()">📊 Dashboard</button>
+    </div>
+
+    <div id="adScreen" style="display:none;">
+        <h2>Ad Playing...</h2>
+        <div class="loader"></div>
+        <p>Please wait 10 seconds...</p>
+    </div>
+
+    <div id="dashboard" style="display:none;">
+        <h2>Your Dashboard</h2>
+        <p>Total Balance: <span id="balance">0</span> TON</p>
+        <p>Your Referral Link:</p>
+        <input id="refLink" value="https://t.me/YourBot?start=ref123">
+        
+        <button onclick="withdraw()">Withdraw</button>
+        <button onclick="goHome()">🏠 Home</button>
+    </div>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>body {
+    background: #f7f7f7;
+    margin: 0;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+.header {
+    background: #1d76ff;
+    padding: 15px;
+    color: #fff;
+    font-size: 22px;
+}
+
+.container {
+    margin-top: 25px;
+    padding: 20px;
+}
+
+button {
+    padding: 12px 20px;
+    background: #1d76ff;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 18px;
+    margin-top: 15px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #115bd1;
+}
+
+.stats {
+    margin-top: 20px;
+    background: #fff;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+/* Loader Animation */
+.loader {
+  margin: 20px auto;
+  border: 8px solid #ddd;
+  border-top: 8px solid #1d76ff;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  100% { transform: rotate(360deg); }
+}// Local database
+let user = JSON.parse(localStorage.getItem("userData")) || {
+    earned: 0,
+    adsToday: 0,
+    balance: 0,
+    lastDate: ""
+};
+
+const DAILY_LIMIT = 20;
+const REWARD = 0.00001;
+
+function save() {
+    localStorage.setItem("userData", JSON.stringify(user));
+}
+
+function startAd() {
+    let today = new Date().toDateString();
+
+    if (user.lastDate !== today) {
+        user.lastDate = today;
+        user.adsToday = 0;
+    }
+
+    if (user.adsToday >= DAILY_LIMIT) {
+        alert("You reached today's 20 ads limit!");
+        return;
+    }
+
+    document.getElementById("homeScreen").style.display = "none";
+    document.getElementById("adScreen").style.display = "block";
+
+    setTimeout(() => {
+        user.adsToday += 1;
+        user.earned += REWARD;
+        user.balance += REWARD;
+
+        save();
+        updateUI();
+
+        alert("You earned 0.00001 TON!");
+        goHome();
+    }, 10000); // 10 sec ad
+}
+
+function goDashboard() {
+    updateUI();
+    document.getElementById("dashboard").style.display = "block";
+    document.getElementById("homeScreen").style.display = "none";
+}
+
+function goHome() {
+    document.getElementById("dashboard").style.display = "none";
+    document.getElementById("adScreen").style.display = "none";
+    document.getElementById("homeScreen").style.display = "block";
+}
+
+function updateUI() {
+    document.getElementById("earned").innerText = user.earned.toFixed(5);
+    document.getElementById("adsToday").innerText = user.adsToday;
+    document.getElementById("balance").innerText = user.balance.toFixed(5);
+}
+
+function withdraw() {
+    if (user.balance < 1) {
+        alert("Minimum withdraw is 1 TON!");
+        return;
+    }
+
+    alert("Withdrawal request sent to admin!");
+
+    user.balance = 0;
+    save();
+    updateUI();
+}
+
+updateUI();<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Panel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="header">Admin Panel</div>
+
+<div class="container">
+
+<h2>Users Summary</h2>
+
+<p>Total Users: <span id="usersCount">1</span></p>
+<p>Total Earned (TON): <span id="totalEarn">0</span></p>
+<p>Total Withdrawn: <span id="withdrawn">0</span></p>
+
+<button onclick="resetToday()">Reset Daily Ads</button>
+
+</div>
+
+<script src="admin.js"></script>
+</body>
+</html>let user = JSON.parse(localStorage.getItem("userData")) || {};
+
+document.getElementById("usersCount").innerText = 1;
+document.getElementById("totalEarn").innerText = user.earned ?? 0;
+document.getElementById("withdrawn").innerText = (user.earned - user.balance).toFixed(5);
+
+function resetToday() {
+    user.adsToday = 0;
+    localStorage.setItem("userData", JSON.stringify(user));
+    alert("Daily ads reset!");
+}
